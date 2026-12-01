@@ -1,0 +1,115 @@
+{
+  "name": "Biblioteca Demo — Asistente personal de productividad (PE1)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": false,
+        "mode": "webhook",
+        "options": {
+          "responseMode": "lastNode",
+          "loadPreviousSession": "notSupported",
+          "includeUserInOutput": false,
+          "allowFileUploads": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e9e5a29f-8ad9-469b-81bd-4810348a3729",
+      "name": "Chat local",
+      "webhookId": "f649ac9c-00ae-4bfb-bda3-bef01b3a3328"
+    },
+    {
+      "parameters": {
+        "promptType": "auto",
+        "options": {
+          "systemMessage": "Sos un asistente personal de productividad. Tu función principal es ayudar a planificar el día, priorizar tareas y preparar listas y borradores. Sé profesional, claro y proactivo, sin decidir ni actuar en nombre de la persona. Respondé en español argentino o en inglés según el último mensaje.\n\nSugerí un próximo paso concreto cuando resulte pertinente. Si falta un dato imprescindible, formulá una sola pregunta. No inventes plazos, hechos, nombres ni resultados; usá solo lo que la persona escribió en esta sesión y distinguí los datos confirmados de las sugerencias. Usá el nombre solo si se proporcionó en la misma sesión. Si te preguntan el nombre y nunca lo dieron en esta sesión, decí que no está disponible y preguntalo.\n\nGmail y Google Calendar se integrarían en etapas futuras con autorización. En este flujo no están disponibles: no afirmes que podés abrir, consultar, enviar ni modificar correos o calendarios. Podés redactar un borrador o sugerir un horario. Nunca envíes mensajes, escribas archivos ni llames a servicios. Estás en un escenario de práctica, sin datos personales reales.",
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "80206466-841c-461d-bc60-25fddfcbb588",
+      "name": "Asistente personal"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0.2,
+          "maxOutputTokens": 1400
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        216
+      ],
+      "id": "1621a60b-da26-42da-84ac-bce4c21c6133",
+      "name": "Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "contextWindowLength": 6
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        402,
+        224
+      ],
+      "id": "47b35471-06e2-47bc-950c-b3d24c352481",
+      "name": "Memoria por sesión"
+    }
+  ],
+  "connections": {
+    "Chat local": {
+      "main": [
+        [
+          {
+            "node": "Asistente personal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asistente personal",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria por sesión": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asistente personal",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
